@@ -42,7 +42,7 @@ const FeatureGrid = () => {
   ];
 
   return (
-    <section data-header-tone="light" className="site-shell pb-36 font-sans mt-10">
+    <section data-header-tone="dark" className="site-shell pb-36 font-sans mt-10">
       {/* Header */}
       {/* <div className="text-center mb-10"> */}
       {/* <span className="text-[56px] font-regular text-black">

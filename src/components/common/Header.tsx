@@ -127,7 +127,9 @@ const Header = ({ variant = "dark", inside }: HeaderProps) => {
 
   const compact = scrollY > 28;
   const progress = Math.min(Math.max((scrollY - 8) / 110, 0), 1);
-  const useSolidLightHeader = !compact && tone === "light";
+  // Glass only reads on dark sections; light sections get a solid white bar with dark links.
+  const onDark = tone === "dark";
+  const isGlass = compact && onDark;
   const isBlogRoute = location.pathname === "/blog" || location.pathname.startsWith("/blog/");
 
   const outerStyle = useMemo(
@@ -155,15 +157,15 @@ const Header = ({ variant = "dark", inside }: HeaderProps) => {
       <div className="site-shell">
         <div
           className={`elegant-transition relative ${
-            compact
+            isGlass
               ? "-mx-1 glass-surface overflow-hidden rounded-[50px] px-5 py-3 md:-mx-2 md:px-7"
-              : useSolidLightHeader
-                ? "rounded-[32px] border border-slate-900/8 bg-white/92 px-5 py-3 shadow-[0_20px_50px_rgba(15,23,42,0.08)] backdrop-blur-xl md:px-7"
-              : "px-0 py-2"
+              : onDark
+                ? "px-0 py-2"
+                : `border border-slate-900/10 bg-white/95 px-5 py-3 shadow-[0_20px_50px_rgba(15,23,42,0.08)] backdrop-blur-xl md:px-7 ${compact ? "-mx-1 rounded-[40px] md:-mx-2" : "rounded-[32px]"}`
           }`}
           style={outerStyle}
         >
-          {compact && inside && (
+          {isGlass && inside && (
             <img
               src="/assets/solutions/session1/gr.png"
               alt=""
@@ -171,7 +173,7 @@ const Header = ({ variant = "dark", inside }: HeaderProps) => {
             />
           )}
 
-          {compact && (
+          {isGlass && (
             <>
               <div className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/70 to-transparent" />
               <div className="pointer-events-none absolute inset-x-10 top-1/2 h-16 -translate-y-1/2 rounded-full bg-white/[0.08] blur-3xl" />
@@ -193,7 +195,13 @@ const Header = ({ variant = "dark", inside }: HeaderProps) => {
 
             <div className="hidden justify-center md:flex">
               {compact ? (
-                <div className="inline-flex items-center gap-1 rounded-full border border-white/22 bg-[linear-gradient(180deg,rgb(168_174_185_/_76%),rgb(84_129_205_/_56%))] px-2 py-2 shadow-[0_12px_30px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl">
+                <div
+                  className={`inline-flex items-center gap-1 rounded-full ${
+                    onDark
+                      ? "border border-white/22 bg-[linear-gradient(180deg,rgb(168_174_185_/_76%),rgb(84_129_205_/_56%))] px-2 py-2 shadow-[0_12px_30px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl"
+                      : "bg-[#eef3fc] p-1.5"
+                  }`}
+                >
                   {navLinks.map((link) => {
                     const isActive = location.pathname === link.href;
 
@@ -204,7 +212,9 @@ const Header = ({ variant = "dark", inside }: HeaderProps) => {
                       className={`elegant-transition rounded-full px-4 py-2 text-[14px] font-semibold ${
                         isActive
                           ? "bg-[#1763FA] text-white shadow-[0_10px_24px_rgba(23,99,250,0.28)]"
-                          : "text-white hover:bg-white/[0.1]"
+                          : onDark
+                            ? "text-white hover:bg-white/[0.1]"
+                            : "text-slate-800 hover:bg-white hover:text-[#1763FA]"
                       }`}
                     >
                         {link.name}
@@ -238,21 +248,19 @@ const Header = ({ variant = "dark", inside }: HeaderProps) => {
                 {user ? (
                   <div
                     className={`flex items-center gap-3 rounded-full border px-3 py-2 ${
-                      compact
-                        ? "border-white/16 bg-white/[0.08] text-white"
-                        : tone === "dark"
-                          ? "border-white/12 bg-white/[0.05] text-white"
-                          : "border-slate-900/10 bg-white/75 text-slate-950"
+                      onDark
+                        ? "border-white/10 bg-white/[0.08] text-white"
+                        : "border-slate-900/10 bg-white/75 text-slate-950"
                     }`}
                   >
                     <div className="px-2">
-                      <p className="text-xs uppercase tracking-[0.22em] text-white/45">{user.role}</p>
-                      <p className={`text-sm font-semibold ${compact || tone === "dark" ? "text-white" : "text-slate-950"}`}>{userName}</p>
+                      <p className={`text-xs uppercase tracking-[0.22em] ${onDark ? "text-white/45" : "text-slate-500"}`}>{user.role}</p>
+                      <p className={`text-sm font-semibold ${onDark ? "text-white" : "text-slate-950"}`}>{userName}</p>
                     </div>
                     <ScrollResetLink
                       to="/admin"
                       className={`rounded-full px-4 py-2 text-sm font-semibold ${
-                        compact || tone === "dark"
+                        onDark
                           ? "bg-white/10 text-white hover:bg-white/16"
                           : "bg-slate-950 text-white hover:bg-slate-800"
                       }`}
@@ -264,7 +272,7 @@ const Header = ({ variant = "dark", inside }: HeaderProps) => {
                       onClick={() => logoutMutation.mutate()}
                       disabled={logoutMutation.isPending}
                       className={`rounded-full px-4 py-2 text-sm font-semibold ${
-                        compact || tone === "dark"
+                        onDark
                           ? "text-white/78 hover:bg-white/8"
                           : "text-slate-700 hover:bg-slate-950/5"
                       }`}
@@ -294,7 +302,7 @@ const Header = ({ variant = "dark", inside }: HeaderProps) => {
               aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               onClick={() => setIsMenuOpen((open) => !open)}
               className={`elegant-transition inline-flex justify-self-end rounded-full p-2.5 md:hidden ${
-                compact
+                isGlass
                   ? "border border-white/18 bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
                   : `${topTextColor} border ${tone === "dark" ? "border-white/18 bg-white/[0.08]" : "border-slate-950/10 bg-white/70"}`
               }`}
