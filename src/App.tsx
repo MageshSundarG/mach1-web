@@ -14,6 +14,7 @@ import BlogPost from "./pages/BlogPost";
 import Solutions from "./pages/Solutions";
 import OperationsSolution from "./pages/OperationsSolution";
 import Consultant from "./pages/Consultant";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
 import { useEffect, useLayoutEffect } from "react";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
@@ -47,6 +48,12 @@ const ScrollToTop = () => {
   }, []);
 
   useLayoutEffect(() => {
+    const hashTarget = location.hash && document.getElementById(location.hash.slice(1));
+    if (hashTarget) {
+      hashTarget.scrollIntoView();
+      return;
+    }
+
     scrollToPageTop();
     window.requestAnimationFrame(() => {
       scrollToPageTop();
@@ -203,6 +210,7 @@ const App = () => {
           <Route path="/admin/posts/:id/edit" element={<AdminPostEditorPage />} />
           <Route path="/solutions" element={<Solutions />} />
           <Route path="/consultant" element={<Consultant />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route
             path="/solutions/operations"
             element={<OperationsSolution />}
